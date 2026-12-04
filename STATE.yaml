@@ -1,0 +1,101 @@
+version: 1
+goal: 能独立完成 pegainfer 的 issue 并提 PR（AI Infra 岗位）
+
+# 每条技能 = 一张卡。probe 在“建卡时”写好，之后每天只抽题——出题不靠临场发挥。
+# level: 0 未知 / 1 能复述 / 2 能解释 / 3 能推导 / 4 能实现 / 5 能教
+# level>=3 必须有外部工件（issue/pr/commit/test/bench/review），否则 check 拦下。
+# next 由判分改写；逾期未复测 = 自动降一级（用 study.mjs due 看清单）。
+skills:
+  - id: inference-pipeline
+    area: inference
+    level: 2
+    verified: 2026-12-04
+    next: 2026-12-05
+    probe: 不看书说出一次 forward 的 6 个步骤，并指出哪一步是 O(1)、哪一步是 O(n) 的耗时来源。
+    evidence:
+      - note legacy/2026-06-06/01-what-is-inference.md
+      - quiz 2026-12-04 q1
+
+  - id: kv-cache
+    area: inference
+    level: 2
+    verified: 2026-12-04
+    next: 2026-12-05
+    probe: 4B 模型（32 层、hidden 2560、8 个 KV head×128）跑 4096 token，KV cache 大概多少 GB？给算式，别背结论。
+    evidence:
+      - quiz 2026-12-04 q1
+      - note legacy/2026-06-06/README.md
+
+  - id: paged-attention
+    area: inference
+    level: 0
+    verified: 2026-12-04
+    next: 2026-12-05
+    probe: 为什么 KV cache 要分页而不是预分配 max_len？说出至少一个真实代价（碎片/共享/复制）。
+    evidence:
+      - note legacy/2026-06-06/issue-256-analysis.md
+
+  - id: prefill-decode
+    area: inference
+    level: 2
+    verified: 2026-12-04
+    next: 2026-12-06
+    probe: prefill 和 decode 各是 compute-bound 还是 memory-bound？用算术强度解释，别只说结论。
+    evidence:
+      - quiz 2026-12-04 q2
+      - note legacy/2026-06-06/01-what-is-inference.md
+
+  - id: kernel-plan
+    area: runtime
+    level: 2
+    verified: 2026-12-04
+    next: 2026-12-04
+    probe: KernelPlan 这种“纯静态文档 + dump”的结构，为什么不参与运行时决策仍然值得存在？说一个真实调试场景。
+    evidence:
+      - issue pegainfer#256
+      - note legacy/2026-06-06/issue-256-analysis.md
+
+  - id: qwen35-arch
+    area: model
+    level: 0
+    verified: 2026-12-04
+    next: 2026-12-05
+    probe: Qwen3.5 相比 Qwen3 改了哪一层结构，多出哪 4 类 kernel？少了哪类 kernel？
+    evidence:
+      - note legacy/2026-06-06/issue-256-analysis.md
+
+  - id: attention-math
+    area: model
+    level: 1
+    verified: 2026-06-06
+    next: 2026-12-08
+    probe: 手写 attention 的三个矩阵乘法（形状要对），并解释 Q·K^T 里除 sqrt(d) 是干什么的。
+    evidence:
+      - note legacy/2026-06-06/01-what-is-inference.md
+
+  - id: ascend-c-kernel
+    area: kernel
+    level: 2
+    verified: 2026-06-06
+    next: 2026-12-10
+    probe: 你写过的 Ascend C kernel 里，数据搬运和计算是怎么重叠的？换成 CUDA 对应哪个机制？
+    evidence:
+      - note legacy/2026-06-06/README.md
+
+  - id: rust-build
+    area: lang
+    level: 1
+    verified: 2026-12-04
+    next: 2026-12-05
+    probe: 只有一个 .rs 文件、依赖里有 cudarc，为什么 rustc --crate-type lib 能过而 cargo build 不能？两者边界在哪？
+    evidence:
+      - note legacy/2026-06-06/CONTINUE.md
+
+  - id: python
+    area: lang
+    level: 1
+    verified: 2026-06-06
+    next: 2026-12-09
+    probe: 用 5 行写一个从共享内存算 KV cache 大小的脚本；不许查语法。
+    evidence:
+      - note legacy/2026-06-06/README.md
