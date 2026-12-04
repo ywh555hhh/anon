@@ -91,7 +91,7 @@ jobs:
           NOTIFY_SSH_KEY: ${{ secrets.NOTIFY_SSH_KEY }}
           NOTIFY_USER: ${{ secrets.NOTIFY_USER }}
         run: |
-          LINE="$(node tools/study.mjs publish --print)"
+          LINE="$(node tools/study.mjs publish --print --today)"
           echo "$LINE"
           B64="$(printf '%s' "$LINE" | base64 -w0)"
           mkdir -p ~/.ssh && chmod 700 ~/.ssh

@@ -344,12 +344,14 @@ function findWsMjs() {
 }
 
 function publish() {
-  const day = today();
   const st = loadState();
-  const { picked } = selectDue(st, day);
+  // 默认写「明天」那一行：因为 brief 03:00 出卡，早于 anon 07:30，
+  // 只有前一天晚上写好的行才能被它按当天日期匹配到。--today 给 CI 用。
+  const asOf = process.argv.includes('--today') ? today() : addDays(today(), 1);
+  const { picked } = selectDue(st, asOf);
   const lw = lastWrongScan();
   const line = {
-    date: day.replace(/-/g, ''),
+    date: asOf.replace(/-/g, ''),
     due: picked.map((s) => s.topic || s.id),
     last_wrong: lw ? String(lw.why || lw.id).slice(0, 48) : '',
     streak: streakDays(),

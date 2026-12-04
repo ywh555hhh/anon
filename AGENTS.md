@@ -39,7 +39,8 @@
 1. **先测后学**：`00-daily/<今天>.md` 的 Q1..Q5 全部闭卷作答，写进 `答：`。作答期间不读 `02-material/`、不翻昨天的答案、不让 agent 提示。
 2. **判卷**：换一个独立 agent 调用（新会话/子 agent，不能是刚才陪聊的那个），逐题给 0/1/2，**每题一句依据**（引用文件/行、issue、PR、实测输出）。没有依据的分数不算。
 3. **落账**：按下面规则改 `STATE.yaml`，再 `node tools/study.mjs check`，最后
-   `node tools/study.mjs publish`（把今日状态 append 到 workspace，供 brief 晨报的 QQ 导读读取）。
+   `node tools/study.mjs publish`（**默认写“明天”那一行**：brief 03:00 出卡早于我们 07:30，
+   只有前一晚写好的行才能被它按当天日期匹配到；CI 里用 `publish --today`）。
 4. **再学**：45 分钟一块，每块结束合上书答 2 问，写进当天文件「学到的」。
 5. **教训**：值得记的写进 `lessons.md` 四段式；当天文件只留一句指针。
 
