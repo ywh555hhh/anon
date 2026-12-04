@@ -93,7 +93,7 @@ const ctx = { s, wd, qs, probes, week, lastWrong, fails, dying, lacks, esc, pad,
 
 /* ---------------- 风格：瑞士国际主义 ---------------- */
 const SWISS = {
-  h: (c) => Math.max(1080, 910 + 158 * c.qs.length + 128 * c.lastWrong.items.length),
+  h: (c) => Math.max(1080, 940 + 158 * c.qs.length + 128 * c.lastWrong.items.length),
   css: `
   :root { --ink:#0d0d0d; --mid:#4a4a4a; --mute:#8c8c8c; --line:#d9d9d9; --red:#e03c00; }
   * { margin:0; padding:0; box-sizing:border-box; }
