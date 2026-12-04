@@ -1,7 +1,0 @@
-📚 anon 12/04 周五
-你有什么 10 条 / 5 领域 / 平均 L1.3 / 工件 1
-今天测 2 条：
-1. kernel-plan L2：KernelPlan 这种“纯静态文档 + dump”的结构…
-2. attention-math L1：手写 attention 的三个矩阵乘法（形状要对），并解释 Q·K^T 里除 sqrt(d) 是干什么的
-还差 attention-math 181 天没碰；今天的题还没判
-→ https://github.com/ywh555hhh/anon/blob/master/00-daily/2026-12-04.md

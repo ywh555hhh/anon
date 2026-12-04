@@ -45,22 +45,23 @@ jobs:
       # 2. 体检。失败也要继续，因为「失败」本身就是要推送的内容。
       - name: 体检
         run: |
-          node tools/study.mjs check > check.txt 2>&1 || true
-          cat check.txt
+          node tools/study.mjs check > "$RUNNER_TEMP/check.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/check.txt"
 
       # 3. 组消息（P0/P1 由 report.mjs 判：仓库在死 → P0）
       - name: 组消息
         run: |
-          node tools/report.mjs --check check.txt --meta meta.txt > msg.txt
-          cat msg.txt
-          cat meta.txt >> "$GITHUB_ENV"
+          node tools/report.mjs --check "$RUNNER_TEMP/check.txt" --meta "$RUNNER_TEMP/meta.txt" > "$RUNNER_TEMP/msg.txt"
+          cat "$RUNNER_TEMP/msg.txt"
+          cat "$RUNNER_TEMP/meta.txt" >> "$GITHUB_ENV"
 
       # 4. 写回仓库（空跑一天也留一个 commit，这本身就是“有没有来”的记录）
       - name: 写回
         run: |
           git config user.name "anon-bot"
           git config user.email "anon-bot@users.noreply.github.com"
-          git add -A
+          # 只提交“账本”，不提交 workflow 的临时产物
+          git add -- 00-daily TRACKER.md STATE.yaml lessons.md 01-work 02-material README.md AGENTS.md
           if git diff --cached --quiet; then
             echo "没有变化，不提交"
           else
@@ -83,7 +84,7 @@ jobs:
               -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
               "${NOTIFY_USER:-root}@${NOTIFY_HOST}" \
               "/opt/notify/notify.sh --title \"$NOTIFY_TITLE\" --level $NOTIFY_LEVEL --key $NOTIFY_KEY" \
-              < msg.txt
+              < "$RUNNER_TEMP/msg.txt"
           rc=$?
           # 0 已发 / 2 幂等跳过（正常）/ 3 配置 / 4 发送失败 / 5 静默拦截
           echo "notify rc=$rc"
@@ -95,6 +96,6 @@ jobs:
         with:
           name: brief-${{ github.run_id }}
           path: |
-            msg.txt
-            check.txt
+            ${{ runner.temp }}/msg.txt
+            ${{ runner.temp }}/check.txt
           retention-days: 14

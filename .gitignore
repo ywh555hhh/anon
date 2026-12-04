@@ -8,3 +8,8 @@ Thumbs.db
 
 # Claude
 .claude/
+
+# 每日 workflow 的临时产物
+check.txt
+msg.txt
+meta.txt
