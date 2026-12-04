@@ -214,5 +214,6 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><sty
 </style></head><body>${T.body(ctx)}</body></html>`;
 
 if (process.argv.includes('--print-height')) { console.log(cardH); process.exit(0); }
+if (process.argv.includes('--print-size')) { console.log(`600x${cardH}`); process.exit(0); }
 writeFileSync(OUT, html);
 console.log(`✓ ${OUT} · swiss · 640×${cardH}`);

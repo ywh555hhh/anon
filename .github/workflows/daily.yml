@@ -77,14 +77,14 @@ jobs:
             sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true
           fi
           node tools/card.mjs --out "$RUNNER_TEMP/card.html" --check "$RUNNER_TEMP/check.txt"
-          H="$(node tools/card.mjs --out "$RUNNER_TEMP/card.html" --check "$RUNNER_TEMP/check.txt" --print-height)"
-          echo "卡片高度 ${H}px"
+          SIZE="$(node tools/card.mjs --out "$RUNNER_TEMP/card.html" --check "$RUNNER_TEMP/check.txt" --print-size)"
+          echo "画布 ${SIZE}"
           CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
           if [ -z "$CHROME" ]; then
             npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome" >/dev/null 2>&1
             CHROME="$(find "$RUNNER_TEMP/chrome" -type f -name chrome | head -1)"
           fi
-          "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars             --screenshot="$RUNNER_TEMP/card.png" --window-size="1080,$H" "file://$RUNNER_TEMP/card.html"
+          "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars             --screenshot="$RUNNER_TEMP/card.png" --window-size="$SIZE" "file://$RUNNER_TEMP/card.html"
           "$CHROME" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer             --print-to-pdf="$RUNNER_TEMP/card.pdf" "file://$RUNNER_TEMP/card.html" || true
           ls -l "$RUNNER_TEMP"/card.* || true
 
