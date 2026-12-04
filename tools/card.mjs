@@ -159,7 +159,7 @@ const SWISS = {
   body: (c) => `
   <div class="mast">
     <div class="logo">anon<i>.</i></div>
-    <div class="meta">daily brief<b>${c.s.day.slice(5).replace('-', '.')}</b>周${c.wd} · 07:30</div>
+    <div class="meta"><b>${c.s.day.slice(5).replace('-', '.')}</b>周${c.wd} · 07:30</div>
   </div>
   <div class="rule"></div>
   <div class="goal"><span>目标</span><span>${c.esc(c.s.goal)}</span></div>
@@ -174,7 +174,7 @@ const SWISS = {
   <div class="sec"><h2>最近 7 天</h2><u></u><s>空 = 没来 · 朱红 = 未判分 · 黑 = 判完</s></div>
   <div class="week">${c.week.map((w) => `<div class="day ${w.state}"><b>${w.d.slice(8)}</b><u></u><i>${w.wd}</i></div>`).join('')}</div>
 
-  <div class="sec"><h2>今天闭卷答 ${c.qs.length} 题</h2><u></u><s>先测后学</s></div>
+  <div class="sec"><h2>今天闭卷答 ${c.qs.length} 题</h2><u></u></div>
   ${c.qs.map((q, i) => `
   <div class="q">
     <div class="n">${c.pad(i + 1)}</div>
@@ -193,20 +193,20 @@ const SWISS = {
       <div class="id">${c.esc(w.id)}</div>
       <p>${c.esc(w.why)}</p>
     </div>
-    <div class="st"><b class="warn">${w.score}/2</b>上次</div>
+    <div class="st"><b class="warn">${w.score}/2</b></div>
   </div>`).join('')}` : ''}
 
   <div class="sec"><h2>还差什么</h2><u></u></div>
   <ul class="lacks">${c.lacks.map((l) => `<li>${c.esc(l)}</li>`).join('')}</ul>
 
   <div class="gate ${c.fails.length ? 'bad' : ''}">
-    <u></u><span><b>${c.fails.length ? `闸门 ${c.fails.length} 项失败` : '闸门通过'}</b> · ${c.esc(c.fails[0] || '证据齐全、没有旧账、TRACKER 与 STATE 一致')}</span>
+    <u></u><span>${c.fails.length ? `<b>闸门 ${c.fails.length} 项失败</b> · ${c.esc(c.fails[0])}` : '<b>闸门通过</b>'}</span>
   </div>
 
   <div class="spacer"></div>
   <div class="foot">
     <code>github.com/${c.REPO} · 00-daily/${c.s.day}.md</code>
-    <div>${c.dying ? '<em>仓库正在死</em>' : '答完再判分'}</div>
+    <div>${c.dying ? '<em>仓库正在死</em>' : ''}</div>
   </div>`,
 };
 
