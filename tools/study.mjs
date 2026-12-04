@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // anon 的全部工具。零依赖，单文件。
 //   node tools/study.mjs due       今天该复测什么（最多 5 条，跨 >=2 个 area）
-//   node tools/study.mjs newday    生成 days/YYYY-MM-DD.md（题目骨架，不含答案）
+//   node tools/study.mjs newday    生成 00-daily/YYYY-MM-DD.md（题目骨架，不含答案）
 //   node tools/study.mjs tracker   从 STATE.yaml 重新生成 TRACKER.md
 //   node tools/study.mjs check     闸门（CI 和季末自查都用它）
 //   node tools/study.mjs demote    逾期未复测的条目降一级，并重排 next
+//   node tools/study.mjs status    三问（默认命令）：你有什么 / 需要做什么 / 还差什么
 // 环境变量：STUDY_TODAY=YYYY-MM-DD 可覆盖“今天”，用于演示/回放。
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -13,7 +14,8 @@ const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '
 const STATE = ROOT + 'STATE.yaml';
 const TRACKER = ROOT + 'TRACKER.md';
 const LESSONS = ROOT + 'lessons.md';
-const DAYS = ROOT + 'days/';
+const DAYS = ROOT + '00-daily/';
+const SKIP = (f) => f.startsWith('_');  // 演示/草稿不进闸门
 
 const LEVELS = ['未知', '能复述', '能解释', '能推导', '能实现', '能教'];
 // FSRS/SM-2 的极简版：等级决定下次间隔（天）。答错走 lower，答对走 upper。
@@ -240,6 +242,36 @@ function demote() {
   }
 }
 
+/* ---------- status：姜胡说那三问，一屏答完 ---------- */
+function status() {
+  const day = today();
+  const st = loadState();
+  const { picked, overdue } = selectDue(st, day);
+  const areas = new Set(st.skills.map((s) => s.area));
+  const avg = (st.skills.reduce((n, s) => n + s.level, 0) / st.skills.length).toFixed(1);
+  const ext = st.skills.filter((s) => s.evidence.some(isExternal)).length;
+  const noEv = st.skills.filter((s) => !s.evidence.length);
+  const stalest = [...st.skills].sort((a, b) => ((a.verified || '') < (b.verified || '') ? -1 : 1))[0];
+  const dailies = existsSync(DAYS) ? readdirSync(DAYS).filter((f) => f.endsWith('.md') && !SKIP(f)) : [];
+  const ungraded = dailies.filter((f) => {
+    const b = readFileSync(DAYS + f, 'utf8');
+    const q = (b.match(/^### Q/gm) || []).length;
+    const g = (b.match(/^判分：\s*\d\s*\/\s*2/gm) || []).length;
+    return q > 0 && g < q;
+  });
+  const recent = dailies.filter((f) => diffDays(day, f.slice(0, -3)) <= 7);
+  const work = existsSync(ROOT + '01-work/') ? readdirSync(ROOT + '01-work/').filter((f) => f.endsWith('.md')) : [];
+  console.log([
+    '你有什么   ' + st.skills.length + ' 条技能 / ' + areas.size + ' 个领域 / 平均 L' + avg + ' / 带外部工件 ' + ext + ' 条',
+    '需要做什么 ' + (overdue.length ? overdue.length + ' 条到期，已排 ' + picked.length + ' 题' : '今天没有到期条目，去学新料') + ' / 手上工件 ' + work.length + ' 个',
+    '还差什么   ' + (noEv.length ? noEv.length + ' 条没有证据（' + noEv.map((s) => s.id).join(', ') + '）' : '每条都有证据')
+      + (stalest ? '；最久没验证 ' + stalest.id + '（' + diffDays(day, stalest.verified) + ' 天前）' : '')
+      + (ungraded.length ? '；' + ungraded.length + ' 份 daily 未判分' : ''),
+    '健康度     最近 7 天留下记录 ' + recent.length + ' 天（0 天 = 仓库正在死）',
+  ].join('\n'));
+  process.exit(0);
+}
+
 /* ---------- check ---------- */
 function check() {
   const day = today();
@@ -285,32 +317,32 @@ function check() {
 
   // days：文件名=主键、标题匹配、题号连续、判分齐全
   if (existsSync(DAYS)) {
-    for (const f of readdirSync(DAYS).filter((f) => f.endsWith('.md'))) {
+    for (const f of readdirSync(DAYS).filter((f) => f.endsWith('.md') && !SKIP(f))) {
       const date = f.slice(0, -3);
       try { assertDate(date, f); } catch (e) { fails.push(e.message); continue; }
       const body = readFileSync(DAYS + f, 'utf8');
-      if (!body.startsWith(`# ${date}`)) fails.push(`days/${f}: 首行必须是 "# ${date}"`);
+      if (!body.startsWith(`# ${date}`)) fails.push(`00-daily/${f}: 首行必须是 "# ${date}"`);
       const heads = body.match(/^## .+$/gm) || [];
       const dup = heads.filter((h, i) => heads.indexOf(h) !== i);
-      if (dup.length) fails.push(`days/${f}: 重复小节 ${[...new Set(dup)].join(', ')}`);
+      if (dup.length) fails.push(`00-daily/${f}: 重复小节 ${[...new Set(dup)].join(', ')}`);
       const qs = [...body.matchAll(/^### Q(\d+)/gm)].map((m) => Number(m[1]));
       if (qs.length) {
-        if (qs.length > MAX_DAILY) fails.push(`days/${f}: ${qs.length} 题，超过每天 ${MAX_DAILY} 题上限`);
-        qs.forEach((n, i) => { if (n !== i + 1) fails.push(`days/${f}: 题号不连续（期望 Q${i + 1}，得到 Q${n}）`); });
-        if (new Set(qs).size !== qs.length) fails.push(`days/${f}: 题号重复`);
+        if (qs.length > MAX_DAILY) fails.push(`00-daily/${f}: ${qs.length} 题，超过每天 ${MAX_DAILY} 题上限`);
+        qs.forEach((n, i) => { if (n !== i + 1) fails.push(`00-daily/${f}: 题号不连续（期望 Q${i + 1}，得到 Q${n}）`); });
+        if (new Set(qs).size !== qs.length) fails.push(`00-daily/${f}: 题号重复`);
       }
       const graded = [...body.matchAll(/^判分：\s*(\d)\s*\/\s*2/gm)].map((m) => Number(m[1]));
-      if (graded.length && graded.length !== qs.length) fails.push(`days/${f}: ${qs.length} 题只判了 ${graded.length} 题`);
+      if (graded.length && graded.length !== qs.length) fails.push(`00-daily/${f}: ${qs.length} 题只判了 ${graded.length} 题`);
       const total = /^总分：\s*(\d+)\s*\/\s*(\d+)/m.exec(body);
       if (total) {
         const [_, got, max] = total.map(Number);
-        if (max !== qs.length * 2) fails.push(`days/${f}: 总分分母应为 ${qs.length * 2}，写成 ${max}`);
+        if (max !== qs.length * 2) fails.push(`00-daily/${f}: 总分分母应为 ${qs.length * 2}，写成 ${max}`);
         if (graded.length === qs.length && got !== graded.reduce((x, y) => x + y, 0)) {
-          fails.push(`days/${f}: 总分 ${got} ≠ 逐题之和 ${graded.reduce((x, y) => x + y, 0)}`);
+          fails.push(`00-daily/${f}: 总分 ${got} ≠ 逐题之和 ${graded.reduce((x, y) => x + y, 0)}`);
         }
       }
-      if (graded.some((g) => g > 2)) fails.push(`days/${f}: 分数只能是 0/1/2`);
-      if (date === day && qs.length && graded.length !== qs.length) warns.push(`days/${f}: 今天的题还没判完`);
+      if (graded.some((g) => g > 2)) fails.push(`00-daily/${f}: 分数只能是 0/1/2`);
+      if (date === day && qs.length && graded.length !== qs.length) warns.push(`00-daily/${f}: 今天的题还没判完`);
     }
   }
 
@@ -335,18 +367,18 @@ function check() {
   }
 
   // 出题/判卷分离：题目区不得出现答案或分数
-  if (existsSync(DAYS)) for (const f of readdirSync(DAYS).filter((f) => f.endsWith('.md'))) {
+  if (existsSync(DAYS)) for (const f of readdirSync(DAYS).filter((f) => f.endsWith('.md') && !SKIP(f))) {
     const body = readFileSync(DAYS + f, 'utf8');
     const qPart = body.split('## 学到的')[0];
-    if (/^\s*(答案|参考答案)[:：]/m.test(qPart)) fails.push(`days/${f}: 题目区出现“答案”，出题和判卷必须分离`);
+    if (/^\s*(答案|参考答案)[:：]/m.test(qPart)) fails.push(`00-daily/${f}: 题目区出现“答案”，出题和判卷必须分离`);
   }
 
   // legacy 不许改
   try {
-    const changed = execFileSync('git', ['status', '--porcelain', '--', 'legacy/'], { cwd: ROOT, encoding: 'utf8' })
+    const changed = execFileSync('git', ['status', '--porcelain', '--', '02-material/legacy/'], { cwd: ROOT, encoding: 'utf8' })
       .split(process.platform === 'win32' ? '\r\n' : '\n')
       .filter((l) => /^[MDR]|^ [MD]|^R/.test(l));
-    if (changed.length) fails.push('legacy/ 被改动（原始证据只许读）：' + changed.join(' | '));
+    if (changed.length) fails.push('02-material/legacy/ 被改动（原始证据只许读）：' + changed.join(' | '));
   } catch { /* 无 git 时跳过 */ }
 
   console.log(`\n体检 ${day} — ${st.skills.length} 条技能，${new Set(st.skills.map((s) => s.area)).size} 个领域`);
@@ -362,7 +394,7 @@ function check() {
 }
 
 /* ---------- 分发 ---------- */
-const cmd = process.argv[2] || 'due';
+const cmd = process.argv[2] || 'status';
 const argDate = (process.argv.find((a) => /^--date=/.test(a)) || '').split('=')[1];
 if (argDate) { assertDate(argDate, '--date'); process.env.STUDY_TODAY = argDate; }
 if (process.env.STUDY_DEBUG) { console.log(JSON.stringify(parseYaml(readFileSync(STATE, 'utf8')), null, 2)); process.exit(0); }
@@ -381,9 +413,9 @@ if (cmd === 'due') {
   if (overdue.length > picked.length) console.log(`   （另有 ${overdue.length - picked.length} 条到期未排入，每天上限 ${MAX_DAILY}）`);
 } else if (cmd === 'newday') {
   const file = DAYS + day + '.md';
-  if (existsSync(file)) { console.error(`✗ days/${day}.md 已存在。一天一个文件，同日不重复建。`); process.exit(1); }
+  if (existsSync(file)) { console.error(`✗ 00-daily/${day}.md 已存在。一天一个文件，同日不重复建。`); process.exit(1); }
   writeFileSync(file, renderDay(loadState(), day));
-  console.log(`✓ 已生成 days/${day}.md（只有题目骨架，没有答案）`);
+  console.log(`✓ 已生成 00-daily/${day}.md（只有题目骨架，没有答案）`);
 } else if (cmd === 'tracker') {
   writeFileSync(TRACKER, renderTracker(loadState(), day));
   console.log('✓ TRACKER.md 已由 STATE.yaml 重新生成');
@@ -391,7 +423,9 @@ if (cmd === 'due') {
   check();
 } else if (cmd === 'demote') {
   demote();
+} else if (cmd === 'status') {
+  status();
 } else {
-  console.error('用法: study.mjs due|newday|tracker|check|demote [--dry-run] [--date=YYYY-MM-DD]');
+  console.error('用法: study.mjs status|due|newday|tracker|check|demote [--dry-run] [--date=YYYY-MM-DD]');
   process.exit(2);
 }
