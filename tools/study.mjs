@@ -250,7 +250,7 @@ function gatherStatus() {
   const areas = [...new Set(st.skills.map((s) => s.area))];
   const avg = (st.skills.reduce((n, s) => n + s.level, 0) / st.skills.length).toFixed(1);
   const ext = st.skills.filter((s) => s.evidence.some(isExternal)).length;
-  const noEv = st.skills.filter((s) => !s.evidence.length).map((s) => s.id);
+  const noEv = st.skills.filter((s) => s.level >= 2 && !s.evidence.length).map((s) => s.id);
   const stalest = [...st.skills].sort((a, b) => ((a.verified || '') < (b.verified || '') ? -1 : 1))[0];
   const dailies = existsSync(DAYS) ? readdirSync(DAYS).filter((f) => f.endsWith('.md') && !SKIP(f)) : [];
   const ungraded = dailies.filter((f) => {
@@ -279,7 +279,7 @@ function status() {
   console.log([
     '你有什么   ' + g.skillCount + ' 条技能 / ' + g.areas.length + ' 个领域 / 平均 L' + g.avg + ' / 带外部工件 ' + g.ext + ' 条',
     '需要做什么 ' + (g.overdueCount ? g.overdueCount + ' 条到期，已排 ' + g.due.length + ' 题' : '今天没有到期条目，去学新料') + ' / 手上工件 ' + g.work.length + ' 个',
-    '还差什么   ' + (g.noEvidence.length ? g.noEvidence.length + ' 条没有证据（' + g.noEvidence.join(', ') + '）' : '每条都有证据')
+    '还差什么   ' + (g.noEvidence.length ? g.noEvidence.length + ' 条 2 级以上却没证据（' + g.noEvidence.join(', ') + '）' : '该有证据的都有')
       + (g.stalest ? '；最久没验证 ' + g.stalest.id + '（' + g.stalest.days + ' 天前）' : '')
       + (g.ungraded.length ? '；' + g.ungraded.length + ' 份 daily 未判分' : ''),
     '健康度     最近 7 天留下记录 ' + g.recent7 + ' 天（0 天 = 仓库正在死）',
@@ -310,7 +310,8 @@ function check() {
     if (!s.next) fails.push(`${at}: 缺 next`);
     else try { assertDate(s.next, at + ' next'); } catch (e) { fails.push(e.message); }
     if (!s.probe) fails.push(`${at}: 缺 probe（建卡时写一句能判分的题；没有题就没法复测）`);
-    if (!s.evidence.length) fails.push(`${at}: 没有任何 evidence（自我感觉不算证据）`);
+    // 0–1 级允许暂时没有证据（新领域起步）；2 级以上必须有，3 级以上必须是外部工件
+    if (s.level >= 2 && !s.evidence.length) fails.push(`${at}: level>=2 但没有任何 evidence（自我感觉不算证据）`);
     if (s.level >= 3 && !s.evidence.some(isExternal)) {
       fails.push(`${at}: level=${s.level} 但没有外部工件证据（issue|pr|commit|test|bench|review）`);
     }
@@ -394,10 +395,10 @@ function check() {
 
   // legacy 不许改
   try {
-    const changed = execFileSync('git', ['status', '--porcelain', '--', '02-material/legacy/'], { cwd: ROOT, encoding: 'utf8' })
+    const changed = execFileSync('git', ['status', '--porcelain', '--', '02-material/archive/'], { cwd: ROOT, encoding: 'utf8' })
       .split(process.platform === 'win32' ? '\r\n' : '\n')
       .filter((l) => /^[MDR]|^ [MD]|^R/.test(l));
-    if (changed.length) fails.push('02-material/legacy/ 被改动（原始证据只许读）：' + changed.join(' | '));
+    if (changed.length) fails.push('02-material/archive/ 被改动（归档只许读）：' + changed.join(' | '));
   } catch { /* 无 git 时跳过 */ }
 
   console.log(`\n体检 ${day} — ${st.skills.length} 条技能，${new Set(st.skills.map((s) => s.area)).size} 个领域`);

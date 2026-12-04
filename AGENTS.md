@@ -22,7 +22,7 @@
 |---|---|---|
 | `00-daily/` | 今天做什么 | 一天一个文件，文件名＝主键；`_` 开头的是草稿，不进闸门 |
 | `01-work/` | 手上在做什么 | 真实工件（issue / PR / 验证命令）。**空着的目录就是错的**，要么放东西要么删掉 |
-| `02-material/` | 查什么 | 只读素材。`legacy/` 是原始证据，永不改；研究笔记平铺，不建子目录 |
+| `02-material/` | 查什么 | 素材与调研笔记；`archive/` 是只读归档（`check` 查 git status），永不改 |
 
 根目录只放“装置”：`AGENTS.md`（规则）、`STATE.yaml`（状态）、`TRACKER.md`（派生）、`lessons.md`（反例）、`tools/`（机器）。
 
@@ -52,11 +52,14 @@
 | 逾期未测 | −1（`demote` 自动做） | 今天 + LADDER[新 level] |
 
 同时把 `verified` 改成今天，`evidence` 追加一条（`quiz <日期> q<N>`；有外部工件写 `pr <url>` / `test <命令>`）。
-**level≥3 没有外部工件就降回 2**——全仓库唯一不许商量的一条。
+**level≥2 必须有证据、level≥3 必须有外部工件**，否则降级——全仓库唯一不许商量的一条。
+（新领域起步允许 0–1 级暂时没有证据；一旦判到 2 级，就必须有。）
 
 ## 禁区
 
-- `02-material/legacy/` 只读，`check` 会查 git status。
+- `02-material/archive/` 只读，`check` 会查 git status。AI Infra 时期的全部材料在 `archive/ai-infra/`。
+- 换赛道（像 2026-12-04 从 AI Infra 换到 agent eval）时：旧 `STATE.yaml` 的技能整体归档到 `archive/<主题>/`，
+  新技能从 level 0 起建卡，不迁移等级。
 - `TRACKER.md` 只能由 `node tools/study.mjs tracker` 生成。
 - 题目区不许出现答案；判卷 agent 不许是同一次对话里的同一个人格。
 - 不入库：私人信息、付费材料、token。

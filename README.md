@@ -1,6 +1,6 @@
 # anon — 每天被考一次的能力账本
 
-目标：**能独立完成 pegainfer 的 issue 并提 PR**。不是“学完 AI Infra”。
+目标：**能在一个真实 agent 项目上独立设计并跑评测，产出可复现、别人能复核的结论**。不是“学完 agent eval”。
 
 ```
 anon/
@@ -10,7 +10,7 @@ anon/
 ├─ lessons.md     反例库（四段式，缺一段 check 就拦）
 ├─ 00-daily/      今天做什么：一天一个文件（题 → 闭卷答 → 判分 → 学新料）
 ├─ 01-work/       手上在做什么：真实工件（issue / PR / 验证命令）
-├─ 02-material/   查什么：只读素材（legacy 原文 + 四篇调研笔记）
+├─ 02-material/   查什么：调研笔记 + archive/（AI Infra 时期材料，只读）
 └─ tools/study.mjs  全部机器：status / due / newday / tracker / check / demote
 ```
 
@@ -33,4 +33,4 @@ node tools/study.mjs demote     # 逾期未复测 → 降一级
 - 为什么长这样：`02-material/DESIGN.md`
 - 先行研究（Math Academy / ITS / Voyager）：`02-material/PRIOR-ART.md`、`FRAMEWORKS.md`
 - 知乎实践与“吃灰”的死因：`02-material/ZHIHU-NOTES.md`
-- 第一天的原始笔记（只读证据）：`02-material/legacy/2026-06-06/`
+- AI Infra 时期的全部材料（只读）：`02-material/archive/ai-infra/`
