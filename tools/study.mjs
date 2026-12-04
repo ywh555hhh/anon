@@ -6,7 +6,7 @@
 //   node tools/study.mjs check     闸门（CI 和季末自查都用它）
 //   node tools/study.mjs demote    逾期未复测的条目降一级，并重排 next
 //   node tools/study.mjs status    三问（默认命令）：你有什么 / 需要做什么 / 还差什么
-//   node tools/study.mjs publish   把今日学习状态 append 到 workspace（供 brief 晨报的 QQ 导读读取）
+//   node tools/study.mjs publish   把今日学习状态 append 到 workspace（--print 只输出那一行）
 // 环境变量：STUDY_TODAY=YYYY-MM-DD 可覆盖“今天”，用于演示/回放。
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -356,6 +356,7 @@ function publish() {
     at: new Date().toISOString(),
   };
   const json = JSON.stringify(line);
+  if (process.argv.includes('--print')) { console.log(json); process.exit(0); }
   // ws 认「当前目录的 git 仓库」当总线，所以必须在 workspace 仓库里执行
   const wsMjs = findWsMjs();
   const cwd = findWsRepo();

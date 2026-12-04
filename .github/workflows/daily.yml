@@ -84,7 +84,24 @@ jobs:
           node tools/render.mjs --out "$RUNNER_TEMP/card" --check "$RUNNER_TEMP/check.txt"
           ls -l "$RUNNER_TEMP"/card.png "$RUNNER_TEMP"/card.pdf
 
-      # 5. 推图到 QQ（VPS 上已登录的 OneBot）；图缺失/失败一律退回文字
+      # 5. 写契约行到共享总线（VPS 上的 ws 负责 pull/append/push）
+      - name: 写契约行
+        if: env.NOTIFY_HOST != ''
+        env:
+          NOTIFY_SSH_KEY: ${{ secrets.NOTIFY_SSH_KEY }}
+          NOTIFY_USER: ${{ secrets.NOTIFY_USER }}
+        run: |
+          LINE="$(node tools/study.mjs publish --print)"
+          echo "$LINE"
+          B64="$(printf '%s' "$LINE" | base64 -w0)"
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "$NOTIFY_SSH_KEY" > ~/.ssh/notify && chmod 600 ~/.ssh/notify
+          ssh -i ~/.ssh/notify -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
+            "${NOTIFY_USER:-root}@${NOTIFY_HOST}" \
+            "cd /opt/xhs/repo && ws append agents/anon/daily.jsonl \"\$(printf '%s' '$B64' | base64 -d)\"" \
+            && echo "契约行已写入" || echo "契约行写入失败（不阻塞推送）"
+
+      # 6. 推图到 QQ（VPS 上已登录的 OneBot）；图缺失/失败一律退回文字
       - name: QQ 通知
         if: env.NOTIFY_HOST != ''
         env:
