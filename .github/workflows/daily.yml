@@ -96,9 +96,11 @@ jobs:
           B64="$(printf '%s' "$LINE" | base64 -w0)"
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           echo "$NOTIFY_SSH_KEY" > ~/.ssh/notify && chmod 600 ~/.ssh/notify
+          scp -i ~/.ssh/notify -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            tools/bus-append.mjs "${NOTIFY_USER:-root}@${NOTIFY_HOST}:/tmp/anon-bus-append.mjs"
           ssh -i ~/.ssh/notify -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
             "${NOTIFY_USER:-root}@${NOTIFY_HOST}" \
-            "cd /opt/xhs/repo && ws append agents/anon/daily.jsonl \"\$(printf '%s' '$B64' | base64 -d)\"" \
+            "cd /opt/xhs/repo && node /tmp/anon-bus-append.mjs \"\$(printf '%s' '$B64' | base64 -d)\"" \
             && echo "契约行已写入" || echo "契约行写入失败（不阻塞推送）"
 
       # 6. 推图到 QQ（VPS 上已登录的 OneBot）；图缺失/失败一律退回文字
