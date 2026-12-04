@@ -93,67 +93,62 @@ const ctx = { s, wd, qs, probes, week, lastWrong, fails, dying, lacks, esc, pad,
 
 /* ---------------- 风格：瑞士国际主义 ---------------- */
 const SWISS = {
-  h: (c) => Math.max(1080, 902 + 150 * c.qs.length + 128 * c.lastWrong.items.length),
+  h: (c) => Math.max(1080, 640 + 254 * c.qs.length + 205 * c.lastWrong.items.length),
   css: `
   :root { --ink:#0d0d0d; --mid:#4a4a4a; --mute:#8c8c8c; --line:#d9d9d9; --red:#e03c00; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:1080px; background:#fff; }
+  html,body { width:600px; background:#fff; }
   body { color:var(--ink); font-family:"Helvetica Neue",Helvetica,Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
-         padding:56px 64px 40px; display:flex; flex-direction:column; gap:0; -webkit-font-smoothing:antialiased; }
+         padding:30px 32px 22px; display:flex; flex-direction:column; gap:0; -webkit-font-smoothing:antialiased; }
   .mast { display:flex; align-items:flex-start; justify-content:space-between; }
-  .logo { font-size:76px; font-weight:800; letter-spacing:-.045em; line-height:.86; }
+  .logo { font-size:44px; font-weight:800; letter-spacing:-.045em; line-height:.9; }
   .logo i { font-style:normal; color:var(--red); }
-  .meta { text-align:right; font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:var(--mute); line-height:2; }
-  .meta b { display:block; font-size:44px; letter-spacing:-.02em; color:var(--ink); font-weight:700; }
-  .rule { height:5px; background:var(--red); margin:22px 0 0; }
-  .goal { display:flex; gap:28px; padding:18px 0 0; font-size:19px; letter-spacing:.01em; color:var(--mid); line-height:1.5; }
-  .goal span:first-child { flex:none; font-size:12px; letter-spacing:.26em; text-transform:uppercase; color:var(--mute); padding-top:7px; }
+  .meta { text-align:right; font-size:16px; letter-spacing:.08em; color:var(--mute); line-height:1.7; }
+  .meta b { display:block; font-size:32px; letter-spacing:-.02em; color:var(--ink); font-weight:700; }
+  .rule { height:4px; background:var(--red); margin:16px 0 0; }
+  .goal { display:flex; gap:12px; padding:13px 0 0; text-wrap:pretty; font-size:21px; color:var(--mid); line-height:1.5; }
+  .goal span:first-child { flex:none; font-size:17px; letter-spacing:.1em; color:var(--mute); padding-top:3px; }
 
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:30px; }
-  .stat { padding:22px 0 18px; }
-  .stat + .stat { border-left:1px solid var(--line); padding-left:26px; }
-  .stat b { display:block; font-size:54px; font-weight:700; letter-spacing:-.03em; line-height:1; font-variant-numeric:tabular-nums; }
-  .stat b em { font-style:normal; font-size:20px; color:var(--mute); font-weight:400; letter-spacing:0; }
-  .stat i { display:block; margin-top:9px; font-style:normal; font-size:12px; letter-spacing:.2em; text-transform:uppercase; color:var(--mute); }
+  .stats { display:grid; grid-template-columns:1fr 1fr 1fr 0.9fr; border-top:1px solid var(--line); border-bottom:1px solid var(--line); margin-top:20px; }
+  .stat { padding:13px 0 11px; }
+  .stat + .stat { border-left:1px solid var(--line); padding-left:12px; }
+  .stat b { display:block; font-size:34px; font-weight:700; letter-spacing:-.03em; line-height:1.05; font-variant-numeric:tabular-nums; }
+  .stat b em { font-style:normal; font-size:17px; color:var(--mute); font-weight:400; letter-spacing:0; }
+  .stat i { display:block; margin-top:5px; font-style:normal; font-size:18px; letter-spacing:.01em; line-height:1.35; color:var(--mute); }
 
-  .sec { display:flex; align-items:flex-end; gap:18px; margin:38px 0 4px; }
-  .sec h2 { flex:none; font-size:12px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--ink); }
-  .sec u { flex:1; height:1px; background:var(--line); text-decoration:none; margin-bottom:5px; }
-  .sec s { margin-left:auto; flex:none; text-decoration:none; font-size:12px; letter-spacing:.12em; color:var(--mute); margin-bottom:1px; }
+  .sec { display:flex; align-items:baseline; gap:12px; margin:26px 0 0; }
+  .sec h2 { flex:none; font-size:19px; font-weight:700; letter-spacing:.08em; color:var(--ink); }
+  .sec s { margin-left:auto; text-decoration:none; font-size:16px; color:var(--mute); }
 
-  .week { display:grid; grid-template-columns:repeat(7,1fr); gap:0; border-top:1px solid var(--line); }
-  .day { padding:16px 0 14px; border-bottom:1px solid var(--line); }
-  .day + .day { border-left:1px solid var(--line); padding-left:14px; }
-  .day b { display:block; font-size:26px; font-weight:700; letter-spacing:-.02em; color:var(--mute); font-variant-numeric:tabular-nums; }
-  .day u { display:block; height:5px; width:26px; margin-top:10px; background:var(--line); text-decoration:none; }
-  .day i { display:block; margin-top:7px; font-style:normal; font-size:11px; letter-spacing:.16em; color:var(--mute); text-transform:uppercase; }
+  .week { display:grid; grid-template-columns:repeat(7,1fr); border-top:1px solid var(--line); margin-top:10px; }
+  .day { padding:10px 0 9px; border-bottom:1px solid var(--line); }
+  .day + .day { border-left:1px solid var(--line); padding-left:9px; }
+  .day b { display:block; font-size:22px; font-weight:700; letter-spacing:-.02em; color:var(--mute); font-variant-numeric:tabular-nums; }
+  .day u { display:block; height:6px; width:22px; margin-top:7px; background:var(--line); text-decoration:none; }
+  .day i { display:block; margin-top:5px; font-style:normal; font-size:15px; color:var(--mute); }
   .day.open u { background:transparent; border:1px solid var(--red); }
   .day.graded b { color:var(--ink); } .day.graded u { background:var(--ink); }
 
-  .q { display:grid; grid-template-columns:86px 1fr 128px; border-bottom:1px solid var(--line); padding:22px 0 24px; }
-  .q .st { text-align:right; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--mute); line-height:1.9; padding-top:6px; }
-  .q .st b { display:block; font-size:15px; letter-spacing:.1em; color:var(--ink); font-weight:600; }
+  .q { display:grid; grid-template-columns:42px 1fr 76px; border-bottom:1px solid var(--line); padding:16px 0 17px; }
+  .q .n { font-size:23px; font-weight:300; letter-spacing:-.04em; color:var(--mute); line-height:1; font-variant-numeric:tabular-nums; }
+  .q .id { font-size:28px; font-weight:700; letter-spacing:-.02em; }
+  .q .st { text-align:right; font-size:15px; letter-spacing:.02em; color:var(--mute); line-height:1.6; padding-top:2px; }
+  .q .st b { display:block; font-size:17px; letter-spacing:.04em; color:var(--ink); font-weight:600; }
   .q .st b.warn { color:var(--red); }
-  .q .n { font-size:38px; font-weight:300; letter-spacing:-.04em; color:var(--mute); line-height:.95; font-variant-numeric:tabular-nums; }
-  .q .id { font-size:30px; font-weight:700; letter-spacing:-.02em; }
-  .q .id em { font-style:normal; font-size:13px; font-weight:500; letter-spacing:.1em; color:var(--mute); margin-left:12px; text-transform:uppercase; }
-  .q .id em.warn { color:var(--red); }
-  .q p { font-size:22px; line-height:1.62; color:var(--mid); margin-top:9px; max-width:720px; }
-  .q.wrong .n { color:var(--red); font-size:22px; font-weight:600; }
+  .q p { font-size:24px; line-height:1.55; color:var(--mid); margin-top:7px; }
 
-  .lacks { }
-  .lacks li { list-style:none; font-size:21px; line-height:1.7; color:var(--mid); padding:6px 0; }
-  .lacks li::before { content:"—"; color:var(--red); margin-right:14px; }
+  .lacks li { list-style:none; font-size:22px; line-height:1.65; color:var(--mid); padding:5px 0; }
+  .lacks li::before { content:"—"; color:var(--red); margin-right:10px; }
 
-  .gate { margin-top:30px; display:flex; align-items:baseline; gap:14px; font-size:19px; color:var(--mid); }
-  .gate u { width:11px; height:11px; flex:none; text-decoration:none; background:var(--ink); }
+  .gate { margin-top:22px; display:flex; align-items:baseline; gap:10px; font-size:19px; color:var(--mid); }
+  .gate u { width:9px; height:9px; flex:none; text-decoration:none; background:var(--ink); }
   .gate.bad u { background:var(--red); }
-  .gate b { font-weight:700; color:var(--ink); letter-spacing:.02em; }
+  .gate b { font-weight:700; color:var(--ink); }
 
-  .spacer { flex:1; min-height:22px; }
-  .foot { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; border-top:1px solid var(--line); padding-top:14px;
-          font-size:12px; letter-spacing:.12em; color:var(--mute); text-transform:uppercase; }
-  .foot code { font-family:ui-monospace,Menlo,monospace; font-size:12px; letter-spacing:0; text-transform:none; }
+  .spacer { flex:1; min-height:14px; }
+  .foot { display:flex; justify-content:space-between; align-items:flex-end; gap:10px; border-top:1px solid var(--line); padding-top:10px;
+          font-size:15px; color:var(--mute); }
+  .foot code { font-family:ui-monospace,Menlo,monospace; font-size:14px; }
   .foot em { font-style:normal; color:var(--red); }
   `,
   body: (c) => `
@@ -162,13 +157,13 @@ const SWISS = {
     <div class="meta"><b>${c.s.day.slice(5).replace('-', '.')}</b>周${c.wd} · 07:30</div>
   </div>
   <div class="rule"></div>
-  <div class="goal"><span>目标</span><span>${c.esc(c.s.goal)}</span></div>
+  <div class="goal"><span>目标</span><span>${c.esc(c.s.goal).replace('（', '<wbr>（')}</span></div>
 
   <div class="stats">
     <div class="stat"><b>${c.s.skillCount}</b><i>技能 / ${c.s.areas.length} 领域</i></div>
-    <div class="stat"><b>L${c.s.avg}</b><i>平均等级 0–5</i></div>
-    <div class="stat"><b>${c.s.ext}</b><i>带外部工件</i></div>
-    <div class="stat"><b>${c.s.recent7}<em>/7</em></b><i>最近 7 天来过</i></div>
+    <div class="stat"><b>L${c.s.avg}</b><i>平均 0–5</i></div>
+    <div class="stat"><b>${c.s.ext}</b><i>外部工件</i></div>
+    <div class="stat"><b>${c.s.recent7}<em>/7</em></b><i>7 天来过</i></div>
   </div>
 
   <div class="sec"><h2>最近 7 天</h2></div>
@@ -220,4 +215,4 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><sty
 
 if (process.argv.includes('--print-height')) { console.log(cardH); process.exit(0); }
 writeFileSync(OUT, html);
-console.log(`✓ ${OUT} · swiss · 1080×${cardH}`);
+console.log(`✓ ${OUT} · swiss · 640×${cardH}`);
