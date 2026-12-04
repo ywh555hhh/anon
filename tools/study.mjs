@@ -262,7 +262,7 @@ function gatherStatus() {
   const recent = dailies.filter((f) => diffDays(day, f.slice(0, -3)) <= 7);
   const work = existsSync(ROOT + '01-work/') ? readdirSync(ROOT + '01-work/').filter((f) => f.endsWith('.md')) : [];
   return {
-    day, skillCount: st.skills.length, areas, avg, ext,
+    day, goal: st.goal, skillCount: st.skills.length, areas, avg, ext,
     due: picked.map((s) => ({ id: s.id, area: s.area, level: s.level, next: s.next, overdue: diffDays(day, s.next || day) })),
     overdueCount: overdue.length,
     noEvidence: noEv,
