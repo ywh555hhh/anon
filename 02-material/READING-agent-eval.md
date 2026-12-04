@@ -3,34 +3,51 @@
 > 只在 `00-daily` 里写「我的答案」，这里只放**读什么、按什么顺序读**。
 > 判断标准：第一次接触这个概念的人，读完能不能自己讲出「评测是什么、为什么必须有、第一步做什么」。
 
-## 一、今天就读这一篇（25 分钟）
+## 一、今天就读这一篇（30 分钟）
+
+**Anthropic, "Demystifying evals for AI agents"（约 6,100 词）**
+https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+
+这是目前**唯一一篇专门为 agent 写、且从零讲到能动手**的一手文章。它的章节顺序本身就是一条教学路径：
+
+| 章节 | 你会拿到什么 |
+|---|---|
+| The structure of an evaluation | 一个 eval 的最小结构：任务集 + 判分器 + 指标 |
+| Why build evaluations? | 不建 eval 会怎样（和 Hamel 的论证互为正反面） |
+| How to evaluate AI agents | agent 与单轮模型的差别：轨迹、工具、环境状态 |
+| **Types of graders** | 判分器三分类：**代码判 / 模型判 / 人判**——你的 rubric 该放哪一类，这里定 |
+| Capability vs. regression evals | 「能不能做到」和「有没有退步」是两套集，别混 |
+| Evaluating coding / conversational / research / computer-use agents | 四个领域的真实评测差异 |
+| Non-determinism | agent 的不确定性怎么处理（采样、重跑、置信） |
+| **Going from zero to one** | 收任务 → 搭 harness + grader → 长期维护，三步路线图 |
+
+读完你应该能不看原文回答三问：
+1. 一个 eval 由哪几件东西组成？缺哪件就等于没测？
+2. 代码判、模型判、人判各适合什么，混用会出什么问题？
+3. capability eval 与 regression eval 为什么必须分开建？
+
+## 一·五、紧接着读这一篇（25 分钟）：为什么必须评测
 
 **Hamel Husain, "Your AI Product Needs Evals"（2024-03-29，约 4,100 词）**
 https://hamel.dev/blog/posts/evals/
 
-为什么是它（而不是任何一篇「Agent 评测完全指南」）：
+Anthropic 那篇告诉你「评测长什么样」，这篇告诉你「**为什么你今天就得建**」，而且给了一个更好记的阶梯：
 
-1. **它是一个人从「凭感觉」走到「有系统」的完整叙事**，不是概念罗列。开头就下判断：
+1. **有真实案例**（房产 AI 助手 Lucy），不是抽象原则——先有产品、卡住了、才需要 eval。
+2. **三层阶梯**：Level 1 单元测试 → Level 2 人看 trace + LLM 判 → Level 3 A/B。任何新场景都能套进去。
+3. 开头那句判断值得抄下来：
    > "unsuccessful products almost always share a common root cause: a failure to create robust evaluation systems."
-2. **有真实案例**（房产 AI 助手 Lucy），不是抽象原则。你能看到「先有产品、卡住了、才需要 eval」这个真实顺序。
-3. **三层阶梯极好记**：Level 1 单元测试 → Level 2 人看 trace + LLM 判 → Level 3 A/B。任何新场景都能套进去。
-4. 作者是 CodeSearchNet（GitHub Copilot 的前身）的负责人，现在专职教工程师做 evals。这一篇是这行的**公共入口**，几乎所有后来的文章都在引用它。
+4. 结尾点出真正的回报：有 eval 才有资格谈微调和 debug。
 
-读的时候只抓这 6 个点（对应它的章节）：
+读的时候抓这 5 点：
 
 | 章节 | 该带走的一句话 |
 |---|---|
 | Motivation / Iterating Quickly == Success | vibe check 不能累积，eval 能累积 |
-| Lucy 案例 | eval 不是项目启动时做的，是卡住之后救命的 |
-| Level 1: Unit Tests | 测试要**窄**：一条测试只断言一件事，先跑起来再谈全 |
-| Level 2: Logging Traces → Looking At Traces | 先**看**数据再自动化；不看 trace 就写 judge 等于瞎判 |
-| Level 2: Automated Evaluation w/ LLMs | LLM judge 必须与人工标注**对齐**过，才有资格当指标 |
-| Level 3: A/B + 结尾 Superpowers | 离线 eval 决定「能不能上」，在线 A/B 决定「该不该留」 |
-
-读完你应该能不看原文回答三问：
-1. 为什么「我自己试了 20 次，感觉还行」不算评测？
-2. Level 1 / 2 / 3 各回答什么问题，各自漏掉什么？
-3. 为什么 LLM judge 需要先和人对齐？对齐的最小做法是什么？
+| Level 1: Unit Tests | 测试要**窄**：一条测试只断言一件事 |
+| Logging Traces → Looking At Traces | 先**看**数据再自动化；不看 trace 就写 judge 等于瞎判 |
+| Automated Evaluation w/ LLMs | LLM judge 必须与人工标注**对齐**过，才有资格当指标 |
+| Level 3: A/B + Superpowers | 离线 eval 决定「能不能上」，在线 A/B 决定「该不该留」 |
 
 ## 二、同一个晚上读第二篇（它是「每天做什么」）
 
@@ -79,10 +96,11 @@ https://hamel.dev/blog/posts/evals-faq/
 
 | 时间 | 做什么 |
 |---|---|
-| 0–25 min | 主读第一篇，只记三句话：评测是什么、为什么必须、第一步做什么 |
-| 25–40 min | 合上文章，用**自己的话**写进 `00-daily/2026-12-04.md` 的「学到的」，不许抄原文 |
-| 40–60 min | τ-bench blog（只要 pass^k 那一段 + 它的评测方法） |
-| 60–90 min | 回到今天的 5 道题，闭卷作答 —— 你会发现第 1 题（pass@k vs pass^k）已经能答了 |
+| 0–30 min | Anthropic 那篇，只记三句话：eval 由什么组成、三类判分器、zero-to-one 三步 |
+| 30–40 min | 合上文章，用**自己的话**写进 `00-daily/2026-12-04.md` 的「学到的」，不许抄原文 |
+| 40–65 min | Hamel 那篇（为什么必须 + 三层阶梯） |
+| 65–80 min | τ-bench blog 的 pass^k 与「比对数据库终态」那两段 |
+| 80–90 min | 回到今天的 5 道题，闭卷作答 —— 第 1 题（pass@k vs pass^k）这时应该能答 |
 
 ## 七、现在先别读
 

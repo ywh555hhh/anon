@@ -60,8 +60,8 @@ jobs:
         run: |
           git config user.name "anon-bot"
           git config user.email "anon-bot@users.noreply.github.com"
-          # 只提交“账本”，不提交 workflow 的临时产物
-          git add -- 00-daily TRACKER.md STATE.yaml lessons.md 01-work 02-material README.md AGENTS.md
+          # 临时产物都在 $RUNNER_TEMP，仓库里 -A 是安全的；不要逐个列目录（空目录会让 git add 直接失败）
+          git add -A
           if git diff --cached --quiet; then
             echo "没有变化，不提交"
           else
@@ -72,6 +72,7 @@ jobs:
 
       # 4. 画卡片：HTML → PNG（发 QQ）+ PDF（留档），高度按真实内容测量
       - name: 画卡片
+        continue-on-error: true
         run: |
           if ! fc-list :lang=zh 2>/dev/null | grep -q .; then
             sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true
@@ -83,7 +84,7 @@ jobs:
           node tools/render.mjs --out "$RUNNER_TEMP/card" --check "$RUNNER_TEMP/check.txt"
           ls -l "$RUNNER_TEMP"/card.png "$RUNNER_TEMP"/card.pdf
 
-      # 5. 推图到 QQ（VPS 上已登录的 OneBot）；图挂了就退回文字
+      # 5. 推图到 QQ（VPS 上已登录的 OneBot）；图缺失/失败一律退回文字
       - name: QQ 通知
         if: env.NOTIFY_HOST != ''
         env:
@@ -94,15 +95,27 @@ jobs:
           echo "$NOTIFY_SSH_KEY" > ~/.ssh/notify && chmod 600 ~/.ssh/notify
           SSH="ssh -i ~/.ssh/notify -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15"
           HOST="${NOTIFY_USER:-root}@${NOTIFY_HOST}"
-          scp -i ~/.ssh/notify -o BatchMode=yes -o StrictHostKeyChecking=accept-new               "$RUNNER_TEMP/card.png" "$HOST:/tmp/anon-card.png" || echo "scp 失败"
+          IMG="/tmp/anon-card-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.png"
           set +e
-          $SSH "$HOST" "/opt/notify/notify.sh --image /tmp/anon-card.png               --title \"$NOTIFY_TITLE\" --level $NOTIFY_LEVEL --key ${NOTIFY_KEY}-card" < /dev/null
-          rc=$?
+          rc=1
+          if [ -f "$RUNNER_TEMP/card.png" ]; then
+            scp -i ~/.ssh/notify -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15                 "$RUNNER_TEMP/card.png" "$HOST:$IMG"
+            if [ $? -eq 0 ]; then
+              $SSH "$HOST" "/opt/notify/notify.sh --image $IMG                   --title \"$NOTIFY_TITLE\" --level $NOTIFY_LEVEL --key ${NOTIFY_KEY}-card" < /dev/null
+              rc=$?
+            else
+              echo "scp 失败"
+            fi
+          else
+            echo "没有卡片（渲染失败），直接走文字"
+          fi
           echo "notify(image) rc=$rc"
           if [ "$rc" != "0" ] && [ "$rc" != "2" ]; then
-            echo "图片没发出去，退回文字"
+            echo "退回文字版"
             $SSH "$HOST" "/opt/notify/notify.sh --title \"$NOTIFY_TITLE\" --level $NOTIFY_LEVEL --key ${NOTIFY_KEY}-txt" < "$RUNNER_TEMP/msg.txt"
-            echo "notify(text) rc=$?"
+            rc2=$?
+            echo "notify(text) rc=$rc2"
+            if [ "$rc2" != "0" ] && [ "$rc2" != "2" ]; then exit 1; fi
           fi
 
       - name: 留档
