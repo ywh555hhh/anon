@@ -93,7 +93,7 @@ const ctx = { s, wd, qs, probes, week, lastWrong, fails, dying, lacks, esc, pad,
 
 /* ---------------- 风格：瑞士国际主义 ---------------- */
 const SWISS = {
-  h: (c) => Math.max(1080, 940 + 158 * c.qs.length + 128 * c.lastWrong.items.length),
+  h: (c) => Math.max(1080, 902 + 150 * c.qs.length + 128 * c.lastWrong.items.length),
   css: `
   :root { --ink:#0d0d0d; --mid:#4a4a4a; --mute:#8c8c8c; --line:#d9d9d9; --red:#e03c00; }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -119,7 +119,7 @@ const SWISS = {
   .sec { display:flex; align-items:flex-end; gap:18px; margin:38px 0 4px; }
   .sec h2 { flex:none; font-size:12px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:var(--ink); }
   .sec u { flex:1; height:1px; background:var(--line); text-decoration:none; margin-bottom:5px; }
-  .sec s { flex:none; text-decoration:none; font-size:12px; letter-spacing:.12em; color:var(--mute); margin-bottom:1px; }
+  .sec s { margin-left:auto; flex:none; text-decoration:none; font-size:12px; letter-spacing:.12em; color:var(--mute); margin-bottom:1px; }
 
   .week { display:grid; grid-template-columns:repeat(7,1fr); gap:0; border-top:1px solid var(--line); }
   .day { padding:16px 0 14px; border-bottom:1px solid var(--line); }
@@ -141,8 +141,8 @@ const SWISS = {
   .q p { font-size:22px; line-height:1.62; color:var(--mid); margin-top:9px; max-width:720px; }
   .q.wrong .n { color:var(--red); font-size:22px; font-weight:600; }
 
-  .lacks { border-top:1px solid var(--line); }
-  .lacks li { list-style:none; font-size:21px; line-height:1.6; color:var(--mid); padding:12px 0; border-bottom:1px solid var(--line); }
+  .lacks { }
+  .lacks li { list-style:none; font-size:21px; line-height:1.7; color:var(--mid); padding:6px 0; }
   .lacks li::before { content:"—"; color:var(--red); margin-right:14px; }
 
   .gate { margin-top:30px; display:flex; align-items:baseline; gap:14px; font-size:19px; color:var(--mid); }
@@ -171,10 +171,10 @@ const SWISS = {
     <div class="stat"><b>${c.s.recent7}<em>/7</em></b><i>最近 7 天来过</i></div>
   </div>
 
-  <div class="sec"><h2>最近 7 天</h2><u></u></div>
+  <div class="sec"><h2>最近 7 天</h2></div>
   <div class="week">${c.week.map((w) => `<div class="day ${w.state}"><b>${w.d.slice(8)}</b><u></u><i>${w.wd}</i></div>`).join('')}</div>
 
-  <div class="sec"><h2>今天闭卷答 ${c.qs.length} 题</h2><u></u></div>
+  <div class="sec"><h2>今天闭卷答 ${c.qs.length} 题</h2></div>
   ${c.qs.map((q, i) => `
   <div class="q">
     <div class="n">${c.pad(i + 1)}</div>
@@ -185,7 +185,7 @@ const SWISS = {
     <div class="st"><b class="${q.overdue > 0 ? 'warn' : ''}">L${q.level}</b>${q.overdue > 0 ? `逾期 ${q.overdue}d` : '今天到期'}</div>
   </div>`).join('')}
 
-  ${c.lastWrong.items.length ? `<div class="sec"><h2>上次错在哪</h2><u></u><s>${c.lastWrong.date.slice(5).replace('-', '.')}</s></div>
+  ${c.lastWrong.items.length ? `<div class="sec"><h2>上次错在哪</h2><s>${c.lastWrong.date.slice(5).replace('-', '.')}</s></div>
   ${c.lastWrong.items.map((w) => `
   <div class="q wrong">
     <div class="n">${c.pad(c.qs.length + 1)}</div>
@@ -196,7 +196,7 @@ const SWISS = {
     <div class="st"><b class="warn">${w.score}/2</b></div>
   </div>`).join('')}` : ''}
 
-  <div class="sec"><h2>还差什么</h2><u></u></div>
+  <div class="sec"><h2>还差什么</h2></div>
   <ul class="lacks">${c.lacks.map((l) => `<li>${c.esc(l)}</li>`).join('')}</ul>
 
   <div class="gate ${c.fails.length ? 'bad' : ''}">
