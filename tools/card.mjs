@@ -96,7 +96,7 @@ const old = s.ungraded.filter((d) => d !== s.day);
 if (old.length) lacks.push(`${old.length} 份旧账没判分（不判＝没学）`);
 if (!lacks.length) lacks.push('没有欠账');
 
-const cardH = Math.max(1120, Math.min(2100, 946 + 176 * qs.length + 152 * lastWrong.items.length));
+const cardH = Math.max(1120, Math.min(2100, 1024 + 176 * qs.length + 152 * lastWrong.items.length));
 const html = `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><style>
   :root {
