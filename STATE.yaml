@@ -7,66 +7,77 @@ goal: 能在一个真实 agent 项目上独立设计并跑评测，产出可复�
 # 新领域起步时证据可以是空的——但 2 级以上就不许空着。
 skills:
   - id: pass-at-k
+    topic: pass@k 与 pass^k
     area: metrics
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: pass@k 和 pass^k 各衡量什么（能力上限还是稳定性）？agent 任务里该报哪个，为什么只报 pass@1 会骗人。
   - id: sampling-variance
+    topic: 采样方差与置信区间
     area: metrics
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 同一套题跑两次，20 题里一次过 14 一次过 11——这算退步吗？给置信区间和最小样本量，别只说“样本太小”。
   - id: llm-judge-bias
+    topic: judge 的已知偏差
     area: judge
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: LLM-as-judge 至少三个已知偏差（位置/长度/自我偏好），每个给一个能落地的缓解手段。
   - id: rubric-design
+    topic: 可判 rubric
     area: judge
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 把“回答要有帮助”改写成可判的 rubric：分几档、每档的判定依据、以及一票否决项。
   - id: trajectory-eval
+    topic: 轨迹评测
     area: judge
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 轨迹评测和结果评测各能抓到什么问题？举一个只有看过程才能发现的 bug。
   - id: tool-call-eval
+    topic: 工具调用判分
     area: judge
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 工具调用怎么判：参数对不对、调用次数、顺序、“该调却没调”，分别对应什么指标。
   - id: harness-repro
+    topic: 评测环境可复现
     area: harness
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 要让别人复现你的评测，必须固定哪 6 个东西？漏掉哪个最致命。
   - id: eval-ci-gate
+    topic: 评测进 CI 的阈值
     area: harness
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 评测接进 CI 的阈值怎么定？flaky 造成的假警报怎么压下去，阈值和样本量的关系是什么。
   - id: contamination
+    topic: 评测集污染
     area: data
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 评测集污染怎么发现？说出三条最常见的泄漏路径和各自的检测办法。
   - id: error-taxonomy
+    topic: 失败分类
     area: data
     level: 0
     verified: 2026-12-04
     next: 2026-12-04
     probe: 200 条失败样本，按什么轴归类才能指导改模型/改工具/改 prompt？给一个五类的分类法。
   - id: cost-latency
+    topic: 成本与延迟
     area: metrics
     level: 0
     verified: 2026-12-04

@@ -6,9 +6,10 @@
 //   node tools/study.mjs check     闸门（CI 和季末自查都用它）
 //   node tools/study.mjs demote    逾期未复测的条目降一级，并重排 next
 //   node tools/study.mjs status    三问（默认命令）：你有什么 / 需要做什么 / 还差什么
+//   node tools/study.mjs publish   把今日学习状态 append 到 workspace（供 brief 晨报的 QQ 导读读取）
 // 环境变量：STUDY_TODAY=YYYY-MM-DD 可覆盖“今天”，用于演示/回放。
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const STATE = ROOT + 'STATE.yaml';
@@ -287,6 +288,82 @@ function status() {
   process.exit(0);
 }
 
+/* ---------- publish：把今日学习状态写给别的 agent 读 ---------- */
+// 契约（与 agent-shared-space 约定，v1.2）：
+//   agents/anon/daily.jsonl，一行一天，只追加
+//   {date:"YYYYMMDD", due:[中文主题...], last_wrong:"一句话", streak:N, at:"ISO"}
+function lastWrongScan() {
+  try {
+    const files = readdirSync(DAYS).filter((f) => f.endsWith('.md') && !SKIP(f)).sort().reverse();
+    for (const f of files) {
+      const blocks = readFileSync(DAYS + f, 'utf8').split(/^### Q/m).slice(1);
+      const bad = [];
+      for (const b of blocks) {
+        const idm = /^\d+ · ([a-z0-9-]+)/.exec(b);
+        const sc = /^判分：\s*(\d)\s*\/\s*2/m.exec(b);
+        if (!idm || !sc || Number(sc[1]) >= 2) continue;
+        const why = (/^依据：(.+)$/m.exec(b) || [])[1] || '';
+        bad.push({ id: idm[1], score: Number(sc[1]), why: why.replace(/<!--[\s\S]*?-->/g, '').trim() });
+      }
+      if (bad.length) return bad.sort((a, b) => a.score - b.score)[0];
+    }
+  } catch { /* ignore */ }
+  return null;
+}
+
+function streakDays() {
+  const base = Date.parse(today() + 'T00:00:00Z');
+  let n = 0;
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(base - i * 86400000).toISOString().slice(0, 10);
+    let graded = false;
+    try {
+      const body = readFileSync(DAYS + d + '.md', 'utf8');
+      const q = (body.match(/^### Q/gm) || []).length;
+      const g = (body.match(/^判分：\s*\d\s*\/\s*2/gm) || []).length;
+      graded = q > 0 && g >= q;
+    } catch { graded = false; }
+    if (graded) { n++; continue; }
+    if (i === 0) continue;   // 今天还没判，允许从昨天算起
+    break;
+  }
+  return n;
+}
+
+function findWsMjs() {
+  const home = process.env.USERPROFILE || process.env.HOME || '';
+  const cands = [process.env.WS_MJS, home + '/.pi/agent/skills/workspace/ws.mjs'];
+  for (const c of cands) if (c && existsSync(c)) return c;
+  return '';
+}
+
+function publish() {
+  const day = today();
+  const st = loadState();
+  const { picked } = selectDue(st, day);
+  const lw = lastWrongScan();
+  const line = {
+    date: day.replace(/-/g, ''),
+    due: picked.map((s) => s.topic || s.id),
+    last_wrong: lw ? String(lw.why || lw.id).slice(0, 48) : '',
+    streak: streakDays(),
+    at: new Date().toISOString(),
+  };
+  const json = JSON.stringify(line);
+  // ws 在 Windows 上是 ws.cmd（bat 包装），直接 spawn 找不到；优先直接跑 ws.mjs
+  const wsMjs = findWsMjs();
+  const r = wsMjs
+    ? spawnSync(process.execPath, [wsMjs, 'append', 'agents/anon/daily.jsonl', json], { encoding: 'utf8' })
+    : spawnSync('ws', ['append', 'agents/anon/daily.jsonl', json], { encoding: 'utf8', shell: true });
+  if (r.error || r.status !== 0) {
+    console.log('（ws 不可用，未写入 workspace。下面是该写的那一行：）');
+    console.log(json);
+    process.exit(0);
+  }
+  process.stdout.write(r.stdout || '');
+  console.log('✓ 已 append 到 agents/anon/daily.jsonl');
+}
+
 /* ---------- check ---------- */
 function check() {
   const day = today();
@@ -443,10 +520,12 @@ if (cmd === 'due') {
   check();
 } else if (cmd === 'demote') {
   demote();
+} else if (cmd === 'publish') {
+  publish();
 } else if (cmd === 'status') {
   if (process.argv.includes('--json')) { console.log(JSON.stringify(gatherStatus(), null, 2)); process.exit(0); }
   status();
 } else {
-  console.error('用法: study.mjs status|due|newday|tracker|check|demote [--dry-run] [--date=YYYY-MM-DD]');
+  console.error('用法: study.mjs status|publish|due|newday|tracker|check|demote [--dry-run] [--date=YYYY-MM-DD]');
   process.exit(2);
 }
