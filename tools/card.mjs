@@ -93,7 +93,7 @@ const ctx = { s, wd, qs, probes, week, lastWrong, fails, dying, lacks, esc, pad,
 
 /* ---------------- 风格：瑞士国际主义 ---------------- */
 const SWISS = {
-  h: (c) => Math.max(1080, 880 + 158 * c.qs.length + 128 * c.lastWrong.items.length),
+  h: (c) => Math.max(1080, 910 + 158 * c.qs.length + 128 * c.lastWrong.items.length),
   css: `
   :root { --ink:#0d0d0d; --mid:#4a4a4a; --mute:#8c8c8c; --line:#d9d9d9; --red:#e03c00; }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -172,7 +172,6 @@ const SWISS = {
   </div>
 
   <div class="sec"><h2>最近 7 天</h2><u></u><s>空 = 没来 · 朱红 = 未判分 · 黑 = 判完</s></div>
-  <div class="label">最近 7 天</div>
   <div class="week">${c.week.map((w) => `<div class="day ${w.state}"><b>${w.d.slice(8)}</b><u></u><i>${w.wd}</i></div>`).join('')}</div>
 
   <div class="sec"><h2>今天闭卷答 ${c.qs.length} 题</h2><u></u><s>先测后学</s></div>
