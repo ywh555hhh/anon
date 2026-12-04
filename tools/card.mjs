@@ -125,9 +125,9 @@ const SWISS = {
   .day { padding:16px 0 14px; border-bottom:1px solid var(--line); }
   .day + .day { border-left:1px solid var(--line); padding-left:14px; }
   .day b { display:block; font-size:26px; font-weight:700; letter-spacing:-.02em; color:var(--mute); font-variant-numeric:tabular-nums; }
-  .day u { display:block; height:4px; width:26px; margin-top:10px; background:var(--line); text-decoration:none; }
+  .day u { display:block; height:5px; width:26px; margin-top:10px; background:var(--line); text-decoration:none; }
   .day i { display:block; margin-top:7px; font-style:normal; font-size:11px; letter-spacing:.16em; color:var(--mute); text-transform:uppercase; }
-  .day.open b { color:var(--ink); } .day.open u { background:var(--red); opacity:.45; }
+  .day.open u { background:transparent; border:1px solid var(--red); }
   .day.graded b { color:var(--ink); } .day.graded u { background:var(--ink); }
 
   .q { display:grid; grid-template-columns:86px 1fr 128px; border-bottom:1px solid var(--line); padding:22px 0 24px; }
@@ -171,7 +171,7 @@ const SWISS = {
     <div class="stat"><b>${c.s.recent7}<em>/7</em></b><i>最近 7 天来过</i></div>
   </div>
 
-  <div class="sec"><h2>最近 7 天</h2><u></u><s>空 = 没来 · 朱红 = 未判分 · 黑 = 判完</s></div>
+  <div class="sec"><h2>最近 7 天</h2><u></u></div>
   <div class="week">${c.week.map((w) => `<div class="day ${w.state}"><b>${w.d.slice(8)}</b><u></u><i>${w.wd}</i></div>`).join('')}</div>
 
   <div class="sec"><h2>今天闭卷答 ${c.qs.length} 题</h2><u></u></div>
