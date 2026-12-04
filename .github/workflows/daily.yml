@@ -70,23 +70,18 @@ jobs:
             git push
           fi
 
-      # 4. 画卡片：HTML → PNG（发 QQ）+ PDF（留档）
+      # 4. 画卡片：HTML → PNG（发 QQ）+ PDF（留档），高度按真实内容测量
       - name: 画卡片
         run: |
           if ! fc-list :lang=zh 2>/dev/null | grep -q .; then
             sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk || true
           fi
-          node tools/card.mjs --out "$RUNNER_TEMP/card.html" --check "$RUNNER_TEMP/check.txt"
-          SIZE="$(node tools/card.mjs --out "$RUNNER_TEMP/card.html" --check "$RUNNER_TEMP/check.txt" --print-size)"
-          echo "画布 ${SIZE}"
-          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || true)"
-          if [ -z "$CHROME" ]; then
+          if ! command -v google-chrome >/dev/null 2>&1 && ! command -v chromium >/dev/null 2>&1; then
             npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome" >/dev/null 2>&1
-            CHROME="$(find "$RUNNER_TEMP/chrome" -type f -name chrome | head -1)"
+            export CHROME_BIN="$(find "$RUNNER_TEMP/chrome" -type f -name chrome | head -1)"
           fi
-          "$CHROME" --headless=new --disable-gpu --no-sandbox --hide-scrollbars             --screenshot="$RUNNER_TEMP/card.png" --window-size="$SIZE" "file://$RUNNER_TEMP/card.html"
-          "$CHROME" --headless=new --disable-gpu --no-sandbox --no-pdf-header-footer             --print-to-pdf="$RUNNER_TEMP/card.pdf" "file://$RUNNER_TEMP/card.html" || true
-          ls -l "$RUNNER_TEMP"/card.* || true
+          node tools/render.mjs --out "$RUNNER_TEMP/card" --check "$RUNNER_TEMP/check.txt"
+          ls -l "$RUNNER_TEMP"/card.png "$RUNNER_TEMP"/card.pdf
 
       # 5. 推图到 QQ（VPS 上已登录的 OneBot）；图挂了就退回文字
       - name: QQ 通知

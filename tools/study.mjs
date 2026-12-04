@@ -21,7 +21,7 @@ const LEVELS = ['未知', '能复述', '能解释', '能推导', '能实现', '�
 // FSRS/SM-2 的极简版：等级决定下次间隔（天）。答错走 lower，答对走 upper。
 const LADDER = [1, 2, 4, 7, 14, 30];
 const EXTERNAL = ['issue', 'pr', 'commit', 'test', 'bench', 'review'];
-const MAX_DAILY = 5;
+const MAX_DAILY = Number(process.env.STUDY_MAX_DAILY || 5);  // 每日题量上限，长图/复盘可临时放宽
 
 /* ---------- 极简 YAML 子集解析（只支持本仓库用的形状） ---------- */
 function scalar(raw) {

@@ -19,6 +19,9 @@ const ROOT = HERE.replace(/tools\/$/, '');
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = arg('--out', 'card.html');
 const CHECK = arg('--check', '');
+const LIMIT = Number(arg('--limit', 5));
+const MEASURE = process.argv.includes('--measure');
+const HOVER = Number(arg('--height', 0));
 const REPO = arg('--repo', process.env.GITHUB_REPOSITORY || 'ywh555hhh/anon');
 const BRANCH = arg('--branch', process.env.GITHUB_REF_NAME || 'master');
 
@@ -79,7 +82,7 @@ try {
   }
 } catch { /* ignore */ }
 
-const qs = [...s.due].sort((a, b) => b.overdue - a.overdue).slice(0, 5);
+const qs = [...s.due].sort((a, b) => b.overdue - a.overdue).slice(0, LIMIT);
 const dying = fails.length > 0 || s.recent7 === 0 || s.ungraded.filter((d) => d !== s.day).length >= 3;
 const lacks = [];
 if (s.noEvidence.length) lacks.push(`${s.noEvidence.length} 条技能没有证据 · ${s.noEvidence.slice(0, 3).join(' / ')}`);
@@ -207,11 +210,11 @@ const SWISS = {
 
 /* ---------------- 输出 ---------------- */
 const T = SWISS;
-const cardH = T.h(ctx);
+const cardH = HOVER || T.h(ctx);
 const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
-  html,body { min-height:${cardH}px; }
+  html,body { ${MEASURE ? '' : `min-height:${cardH}px;`} }
   ${T.css}
-</style></head><body>${T.body(ctx)}</body></html>`;
+</style></head><body>${T.body(ctx)}${MEASURE ? '<script>document.body.setAttribute("data-h", String(Math.ceil(document.body.getBoundingClientRect().height)))</script>' : ''}</body></html>`;
 
 if (process.argv.includes('--print-height')) { console.log(cardH); process.exit(0); }
 if (process.argv.includes('--print-size')) { console.log(`600x${cardH}`); process.exit(0); }
