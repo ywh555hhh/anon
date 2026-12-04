@@ -24,6 +24,8 @@ const arg = (name, dflt) => {
 };
 const REPO = arg('--repo', process.env.GITHUB_REPOSITORY || 'ywh555hhh/anon');
 const CHECK_FILE = arg('--check', '');
+// 仓库默认分支可能是 master：别写死 main，否则链接永远 404
+const BRANCH = arg('--branch', process.env.GITHUB_HEAD_REF || process.env.GITHUB_REF_NAME || 'master');
 const META = arg('--meta', '');
 
 const status = JSON.parse(execFileSync(process.execPath, [ROOT + 'tools/study.mjs', 'status', '--json'], { encoding: 'utf8' }));
@@ -85,7 +87,7 @@ if (status.ungraded.length) {
 }
 if (lacks.length) lines.push(`还差 ${lacks.join('；')}`);
 if (checkFails.length) lines.push(`⚠️ 闸门 ${checkFails.length} 项：${checkFails.join(' ⏐ ')}`);
-lines.push(`→ https://github.com/${REPO}/blob/main/00-daily/${status.day}.md`);
+lines.push(`→ https://github.com/${REPO}/blob/${BRANCH}/00-daily/${status.day}.md`);
 
 const msg = lines.join('\n');
 process.stdout.write(msg + '\n');
