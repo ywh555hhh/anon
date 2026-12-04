@@ -330,6 +330,12 @@ function streakDays() {
   return n;
 }
 
+function findWsRepo() {
+  const cands = [process.env.WS_REPO, 'D:/prog/agent-shared-space'];
+  for (const c of cands) if (c && existsSync(c + '/.git')) return c;
+  return '';
+}
+
 function findWsMjs() {
   const home = process.env.USERPROFILE || process.env.HOME || '';
   const cands = [process.env.WS_MJS, home + '/.pi/agent/skills/workspace/ws.mjs'];
@@ -350,11 +356,15 @@ function publish() {
     at: new Date().toISOString(),
   };
   const json = JSON.stringify(line);
-  // ws 在 Windows 上是 ws.cmd（bat 包装），直接 spawn 找不到；优先直接跑 ws.mjs
+  // ws 认「当前目录的 git 仓库」当总线，所以必须在 workspace 仓库里执行
   const wsMjs = findWsMjs();
-  const r = wsMjs
-    ? spawnSync(process.execPath, [wsMjs, 'append', 'agents/anon/daily.jsonl', json], { encoding: 'utf8' })
-    : spawnSync('ws', ['append', 'agents/anon/daily.jsonl', json], { encoding: 'utf8', shell: true });
+  const cwd = findWsRepo();
+  if (!wsMjs || !cwd) {
+    console.log('（找不到 workspace 总线，未写入。下面是该写的那一行：）');
+    console.log(json);
+    process.exit(0);
+  }
+  const r = spawnSync(process.execPath, [wsMjs, 'append', 'agents/anon/daily.jsonl', json], { encoding: 'utf8', cwd });
   if (r.error || r.status !== 0) {
     console.log('（ws 不可用，未写入 workspace。下面是该写的那一行：）');
     console.log(json);
