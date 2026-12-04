@@ -1,0 +1,100 @@
+name: daily
+
+# 每天 07:30 (Asia/Shanghai) 开账 + 体检 + QQ 推送。
+# GitHub 的 cron 只认 UTC：23:30 UTC = 07:30 CST。
+# 想要第二条（睡前回账），加一行 cron: '00 14 * * *'（22:00 CST）并改 KEY 后缀。
+
+on:
+  schedule:
+    - cron: '30 23 * * *'
+  workflow_dispatch:        # 手机上也能手动触发一次
+
+permissions:
+  contents: write           # 需要把「今天的账」写回仓库
+
+concurrency:
+  group: daily-brief
+  cancel-in-progress: false
+
+env:
+  TZ: Asia/Shanghai
+  NOTIFY_HOST: ${{ secrets.NOTIFY_HOST }}
+
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # 1. 开今天的账：仪表盘重生成，今天没有 daily 就建一个（只有题干，没有答案）
+      - name: 开账
+        run: |
+          node tools/study.mjs tracker
+          if [ ! -f "00-daily/$(date +%F).md" ]; then
+            node tools/study.mjs newday
+          else
+            echo "今天已经有账了"
+          fi
+
+      # 2. 体检。失败也要继续，因为「失败」本身就是要推送的内容。
+      - name: 体检
+        run: |
+          node tools/study.mjs check > check.txt 2>&1 || true
+          cat check.txt
+
+      # 3. 组消息（P0/P1 由 report.mjs 判：仓库在死 → P0）
+      - name: 组消息
+        run: |
+          node tools/report.mjs --check check.txt --meta meta.txt > msg.txt
+          cat msg.txt
+          cat meta.txt >> "$GITHUB_ENV"
+
+      # 4. 写回仓库（空跑一天也留一个 commit，这本身就是“有没有来”的记录）
+      - name: 写回
+        run: |
+          git config user.name "anon-bot"
+          git config user.email "anon-bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有变化，不提交"
+          else
+            git commit -m "chore(daily): $(date +%F) 开账 [skip ci]"
+            git pull --rebase --autostash -q || true
+            git push
+          fi
+
+      # 5. 推到 VPS 上已登录 QQ 的 OneBot（/opt/notify/notify.sh）
+      - name: QQ 通知
+        if: env.NOTIFY_HOST != ''
+        env:
+          NOTIFY_SSH_KEY: ${{ secrets.NOTIFY_SSH_KEY }}
+          NOTIFY_USER: ${{ secrets.NOTIFY_USER }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$NOTIFY_SSH_KEY" > ~/.ssh/notify && chmod 600 ~/.ssh/notify
+          set +e
+          ssh -i ~/.ssh/notify \
+              -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
+              "${NOTIFY_USER:-root}@${NOTIFY_HOST}" \
+              "/opt/notify/notify.sh --title \"$NOTIFY_TITLE\" --level $NOTIFY_LEVEL --key $NOTIFY_KEY" \
+              < msg.txt
+          rc=$?
+          # 0 已发 / 2 幂等跳过（正常）/ 3 配置 / 4 发送失败 / 5 静默拦截
+          echo "notify rc=$rc"
+          if [ "$rc" != "0" ] && [ "$rc" != "2" ] && [ "$rc" != "5" ]; then exit 1; fi
+
+      - name: 留档
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brief-${{ github.run_id }}
+          path: |
+            msg.txt
+            check.txt
+          retention-days: 14

@@ -27,6 +27,9 @@ node tools/study.mjs demote     # 逾期未复测 → 降一级
 
 零依赖，只要 node。
 
+**每天 07:30 自动**：GitHub Actions 开账 → 体检 → 把“今天测哪几条”压成一条 QQ 消息（VPS 上登录的 QQ）。
+配好三个 secret 就能用，见 `02-material/AUTOMATION.md`。
+
 - 为什么长这样：`02-material/DESIGN.md`
 - 先行研究（Math Academy / ITS / Voyager）：`02-material/PRIOR-ART.md`、`FRAMEWORKS.md`
 - 知乎实践与“吃灰”的死因：`02-material/ZHIHU-NOTES.md`

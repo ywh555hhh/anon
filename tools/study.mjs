@@ -243,14 +243,14 @@ function demote() {
 }
 
 /* ---------- status：姜胡说那三问，一屏答完 ---------- */
-function status() {
+function gatherStatus() {
   const day = today();
   const st = loadState();
   const { picked, overdue } = selectDue(st, day);
-  const areas = new Set(st.skills.map((s) => s.area));
+  const areas = [...new Set(st.skills.map((s) => s.area))];
   const avg = (st.skills.reduce((n, s) => n + s.level, 0) / st.skills.length).toFixed(1);
   const ext = st.skills.filter((s) => s.evidence.some(isExternal)).length;
-  const noEv = st.skills.filter((s) => !s.evidence.length);
+  const noEv = st.skills.filter((s) => !s.evidence.length).map((s) => s.id);
   const stalest = [...st.skills].sort((a, b) => ((a.verified || '') < (b.verified || '') ? -1 : 1))[0];
   const dailies = existsSync(DAYS) ? readdirSync(DAYS).filter((f) => f.endsWith('.md') && !SKIP(f)) : [];
   const ungraded = dailies.filter((f) => {
@@ -261,13 +261,28 @@ function status() {
   });
   const recent = dailies.filter((f) => diffDays(day, f.slice(0, -3)) <= 7);
   const work = existsSync(ROOT + '01-work/') ? readdirSync(ROOT + '01-work/').filter((f) => f.endsWith('.md')) : [];
+  return {
+    day, skillCount: st.skills.length, areas, avg, ext,
+    due: picked.map((s) => ({ id: s.id, area: s.area, level: s.level, next: s.next, overdue: diffDays(day, s.next || day) })),
+    overdueCount: overdue.length,
+    noEvidence: noEv,
+    stalest: stalest ? { id: stalest.id, days: diffDays(day, stalest.verified) } : null,
+    ungraded: ungraded.map((f) => f.slice(0, -3)),
+    recent7: recent.length,
+    work,
+  };
+}
+
+function status() {
+  const g = gatherStatus();
+  const day = g.day;
   console.log([
-    '你有什么   ' + st.skills.length + ' 条技能 / ' + areas.size + ' 个领域 / 平均 L' + avg + ' / 带外部工件 ' + ext + ' 条',
-    '需要做什么 ' + (overdue.length ? overdue.length + ' 条到期，已排 ' + picked.length + ' 题' : '今天没有到期条目，去学新料') + ' / 手上工件 ' + work.length + ' 个',
-    '还差什么   ' + (noEv.length ? noEv.length + ' 条没有证据（' + noEv.map((s) => s.id).join(', ') + '）' : '每条都有证据')
-      + (stalest ? '；最久没验证 ' + stalest.id + '（' + diffDays(day, stalest.verified) + ' 天前）' : '')
-      + (ungraded.length ? '；' + ungraded.length + ' 份 daily 未判分' : ''),
-    '健康度     最近 7 天留下记录 ' + recent.length + ' 天（0 天 = 仓库正在死）',
+    '你有什么   ' + g.skillCount + ' 条技能 / ' + g.areas.length + ' 个领域 / 平均 L' + g.avg + ' / 带外部工件 ' + g.ext + ' 条',
+    '需要做什么 ' + (g.overdueCount ? g.overdueCount + ' 条到期，已排 ' + g.due.length + ' 题' : '今天没有到期条目，去学新料') + ' / 手上工件 ' + g.work.length + ' 个',
+    '还差什么   ' + (g.noEvidence.length ? g.noEvidence.length + ' 条没有证据（' + g.noEvidence.join(', ') + '）' : '每条都有证据')
+      + (g.stalest ? '；最久没验证 ' + g.stalest.id + '（' + g.stalest.days + ' 天前）' : '')
+      + (g.ungraded.length ? '；' + g.ungraded.length + ' 份 daily 未判分' : ''),
+    '健康度     最近 7 天留下记录 ' + g.recent7 + ' 天（0 天 = 仓库正在死）',
   ].join('\n'));
   process.exit(0);
 }
@@ -343,6 +358,10 @@ function check() {
       }
       if (graded.some((g) => g > 2)) fails.push(`00-daily/${f}: 分数只能是 0/1/2`);
       if (date === day && qs.length && graded.length !== qs.length) warns.push(`00-daily/${f}: 今天的题还没判完`);
+      // 旧账不清 → 仓库在腐烂。给 2 天缓冲，第 3 天起直接失败。
+      if (qs.length && graded.length !== qs.length && diffDays(day, date) >= 2) {
+        fails.push(`00-daily/${f}: ${diffDays(day, date)} 天前还 ${qs.length - graded.length} 题没判分（不判＝没学）`);
+      }
     }
   }
 
@@ -424,6 +443,7 @@ if (cmd === 'due') {
 } else if (cmd === 'demote') {
   demote();
 } else if (cmd === 'status') {
+  if (process.argv.includes('--json')) { console.log(JSON.stringify(gatherStatus(), null, 2)); process.exit(0); }
   status();
 } else {
   console.error('用法: study.mjs status|due|newday|tracker|check|demote [--dry-run] [--date=YYYY-MM-DD]');
