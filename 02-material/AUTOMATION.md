@@ -14,6 +14,11 @@ GitHub Actions（cron 23:30 UTC = 07:30 CST）
   └→ ssh VPS → /opt/notify/notify.sh         # VPS 上登录的 QQ（snowluma OneBot）→ 手机
 ```
 
+> **状态：已配置并跑通（2026-12-04）。** 三个 secret 已写入仓库，
+> 专用密钥在本机 `~/.ssh/anon_ci`（公钥已加到 VPS 的 `authorized_keys`）。
+> 首次手动触发的 run 返回 `notify rc=0 / parts=1`，手机已收到一条。
+> 从次日 07:30 起自动。下面是换机器/换 VPS 时重配的步骤。
+
 ## 要配的三样（一次）
 
 1. **建一把只给 CI 用的钥匙**（在本机）：
@@ -84,6 +89,17 @@ on:
 | `rc=2` | 幂等命中（同一时段已发过） | 正常，不要重试 |
 | 消息里 `⚠️ 闸门 N 项` | 旧账没判分 / STATE 有问题 | 按 `node tools/study.mjs check` 修 |
 | 每天多一个 commit | 设计如此：这是“有没有来”的心跳 | 不想留就删掉 workflow 的「写回」步骤 |
+| Actions 提示 Node.js 20 deprecated | `actions/*@v4` 的告警，可忽略 | 想清干净就把三个 action 升到 v5 |
+
+## 换钥匙 / 轮换
+
+```bash
+# 本机重新生成，替换 VPS 上带 anon-github-actions 注释那一行
+ssh-keygen -t ed25519 -C anon-github-actions -f ~/.ssh/anon_ci -N ""
+ssh -i ~/.ssh/<你的VPS私钥> root@<VPS> "sed -i '/anon-github-actions/d' ~/.ssh/authorized_keys"
+ssh -i ~/.ssh/<你的VPS私钥> root@<VPS> "echo '$(cat ~/.ssh/anon_ci.pub)' >> ~/.ssh/authorized_keys"
+gh secret set NOTIFY_SSH_KEY --repo ywh555hhh/anon < ~/.ssh/anon_ci
+```
 
 ## 成本与边界
 
