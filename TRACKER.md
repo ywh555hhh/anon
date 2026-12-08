@@ -2,7 +2,7 @@
 
 # 能在一个真实 agent 项目上独立设计并跑评测，产出可复现、别人能复核的结论（agent eval）
 
-> 生成于 2026-12-07 · 11 条技能 · 4 个领域（metrics / judge / harness / data）· 平均 L0.0
+> 生成于 2026-12-08 · 11 条技能 · 4 个领域（metrics / judge / harness / data）· 平均 L0.0
 
 | 技能 | 领域 | 等级 | 最近验证 | 下次复测 | 证据 |
 |---|---|---|---|---|---|
@@ -18,12 +18,12 @@
 | sampling-variance | metrics | L0 未知 | 2026-12-04 | 2026-12-04 ⚠️逾期 | **无** |
 | cost-latency | metrics | L0 未知 | 2026-12-04 | 2026-12-04 ⚠️逾期 | **无** |
 
-## 今天（2026-12-07）该复测
+## 今天（2026-12-08）该复测
 
-1. **pass-at-k** (metrics, L0) — 逾期 3d，上次验证 2026-12-04
-2. **llm-judge-bias** (judge, L0) — 逾期 3d，上次验证 2026-12-04
-3. **harness-repro** (harness, L0) — 逾期 3d，上次验证 2026-12-04
-4. **sampling-variance** (metrics, L0) — 逾期 3d，上次验证 2026-12-04
-5. **rubric-design** (judge, L0) — 逾期 3d，上次验证 2026-12-04
+1. **pass-at-k** (metrics, L0) — 逾期 4d，上次验证 2026-12-04
+2. **llm-judge-bias** (judge, L0) — 逾期 4d，上次验证 2026-12-04
+3. **harness-repro** (harness, L0) — 逾期 4d，上次验证 2026-12-04
+4. **sampling-variance** (metrics, L0) — 逾期 4d，上次验证 2026-12-04
+5. **rubric-design** (judge, L0) — 逾期 4d，上次验证 2026-12-04
 
 > 另有 6 条到期未排入（每天上限 5）。
